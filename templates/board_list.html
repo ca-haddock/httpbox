@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}MESSAGE BOARDS — QAQQAR.CC{% endblock %}
+
+{% block content %}
+<div style="margin-top:0.75rem;padding:0 1ch">
+  <span class="fg-dgray">AREA: </span>
+  <span class="bbs-path">
+    <span class="current">MESSAGE BOARDS</span>
+  </span>
+</div>
+
+<div style="margin-top:0.5rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">M E S S A G E   B O A R D S</span>  <span class="fg-dgray">──────────────────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  {% if boards %}
+  <table class="file-table" style="margin-top:0.25rem">
+    <thead>
+      <tr class="th-row">
+        <td style="width:2ch">&nbsp;</td>
+        <td style="color:var(--yellow)">BOARD</td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">THREADS</td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">POSTS</td>
+        <td style="color:var(--yellow)">LAST POST</td>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+      {% for b in boards %}
+      <tr class="file-row dir-row">
+        <td style="color:var(--bgreen);padding-left:1ch">►</td>
+        <td>
+          <a href="/board/{{ b.id }}/" style="color:var(--bcyan)">[{{ b.name | upper }}]</a>
+          {% if b.description %}
+          <span class="fg-dgray" style="font-size:13px"> — {{ b.description }}</span>
+          {% endif %}
+        </td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">{{ b.thread_count }}</td>
+        <td style="color:var(--lgray);text-align:right;padding-right:2ch">{{ b.post_count }}</td>
+        <td style="color:var(--cyan)">{{ b.last_post }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        └──────────────────────────────────────────────────────────────────────────┘
+      </td></tr>
+    </tbody>
+  </table>
+  {% else %}
+  <div style="color:var(--dgray);padding:0.75rem 2ch">
+    <span class="fg-yellow">▲</span> NO BOARDS CONFIGURED. SYSOP: USE <span class="fg-bgreen">createboard</span> TO ADD ONE.
+    <span class="blink fg-dgray">_</span>
+  </div>
+  <div style="color:var(--cyan);padding:0 1ch">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+  {% endif %}
+</div>
+
+<div style="color:var(--dgray);font-size:13px;margin-top:0.5rem;padding:0 1ch">
+  <span class="fg-yellow">COMMANDS:</span>
+  &nbsp;<a href="/browse/" style="color:var(--cyan)">[FILES]</a>
+</div>
+{% endblock %}

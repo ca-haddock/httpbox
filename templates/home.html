@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}WAREZ.QAQQAR.CC{% endblock %}
+
+{% block content %}
+<div style="margin-top:1rem">
+
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">M A I N   M E N U</span>  <span class="fg-dgray">──────────────────────────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <table style="width:100%;border-collapse:collapse;margin-top:0.25rem">
+    <tbody>
+      <tr><td colspan="3" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+
+      <tr style="cursor:pointer" onclick="location.href='/board/'">
+        <td style="padding:0.6rem 2ch;width:4ch;color:var(--yellow);font-size:1.2em">M</td>
+        <td style="padding:0.6rem 1ch">
+          <a href="/board/" style="color:var(--white);font-size:1.05em">MESSAGE BOARDS</a>
+          <div style="color:var(--dgray);font-size:13px;margin-top:2px">Discuss, post and reply in the underground forums</div>
+        </td>
+        <td style="padding:0.6rem 2ch;text-align:right">
+          <a href="/board/" class="bbs-btn">[ENTER]</a>
+        </td>
+      </tr>
+
+      <tr><td colspan="3" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+
+      <tr style="cursor:pointer" onclick="location.href='/browse/'">
+        <td style="padding:0.6rem 2ch;width:4ch;color:var(--yellow);font-size:1.2em">F</td>
+        <td style="padding:0.6rem 1ch">
+          <a href="/browse/" style="color:var(--white);font-size:1.05em">FILE AREA</a>
+          <div style="color:var(--dgray);font-size:13px;margin-top:2px">Browse, download and upload files</div>
+        </td>
+        <td style="padding:0.6rem 2ch;text-align:right">
+          <a href="/browse/" class="bbs-btn">[ENTER]</a>
+        </td>
+      </tr>
+
+      <tr><td colspan="3" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+
+      <tr style="cursor:pointer" onclick="location.href='/browse/video'">
+        <td style="padding:0.6rem 2ch;width:4ch;color:var(--yellow);font-size:1.2em">V</td>
+        <td style="padding:0.6rem 1ch">
+          <a href="/browse/video" style="color:var(--white);font-size:1.05em">MOVIES</a>
+          <div style="color:var(--dgray);font-size:13px;margin-top:2px">Stream or download movies</div>
+        </td>
+        <td style="padding:0.6rem 2ch;text-align:right">
+          <a href="/browse/video" class="bbs-btn">[ENTER]</a>
+        </td>
+      </tr>
+
+      <tr><td colspan="3" style="color:var(--cyan);padding:0 1ch">
+        └──────────────────────────────────────────────────────────────────────────┘
+      </td></tr>
+    </tbody>
+  </table>
+
+  <div style="color:var(--dgray);font-size:13px;margin-top:0.75rem;padding:0 1ch">
+    <span class="fg-yellow">PRESS:</span>
+    &nbsp;<span class="fg-yellow">[M]</span> Message Boards
+    &nbsp;│&nbsp;<span class="fg-yellow">[F]</span> File Area
+    &nbsp;│&nbsp;<span class="fg-yellow">[V]</span> Video Area
+    &nbsp;│&nbsp;<span class="fg-yellow">[L]</span> Logoff
+  </div>
+
+</div>
+{% endblock %}

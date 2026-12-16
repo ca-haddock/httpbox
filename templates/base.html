@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Q A Q Q A R . C C{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><rect x='1' y='1' width='30' height='30' fill='none' stroke='%2300AAAA' stroke-width='1.5'/><text x='3' y='26' font-family='monospace' font-size='26' font-weight='bold' fill='%2355FFFF'>Q</text><rect x='21' y='21' width='8' height='7' fill='%2355FFFF'/></svg>">
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       90s BBS / ANSI Terminal Style
+       Farbpalette: Standard ANSI 16-Farben (wie VGA-Textmodus)
+       ═══════════════════════════════════════════════════════════ */
+
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    :root {
+      /* ANSI Standard-Farben */
+      --black:        #000000;
+      --blue:         #0000AA;
+      --green:        #00AA00;
+      --cyan:         #00AAAA;
+      --red:          #AA0000;
+      --magenta:      #AA00AA;
+      --brown:        #AA5500;
+      --lgray:        #AAAAAA;
+      --dgray:        #555555;
+      --bblue:        #5555FF;
+      --bgreen:       #55FF55;
+      --bcyan:        #55FFFF;
+      --bred:         #FF5555;
+      --bmagenta:     #FF55FF;
+      --yellow:       #FFFF55;
+      --white:        #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.4;
+      background: #000;
+      color: var(--lgray);
+      min-height: 100vh;
+      /* CRT Scanlines-Effekt */
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+    }
+
+    /* ── Blinkende Elemente ── */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .blink { animation: blink 1s step-end infinite; }
+
+    /* ── Cursor-Block ── */
+    .cursor::after {
+      content: '█';
+      color: var(--lgray);
+      animation: blink 0.8s step-end infinite;
+    }
+
+    /* ── Farbklassen (ANSI) ── */
+    .fg-black    { color: var(--black); }
+    .fg-blue     { color: var(--blue); }
+    .fg-green    { color: var(--green); }
+    .fg-cyan     { color: var(--cyan); }
+    .fg-red      { color: var(--red); }
+    .fg-magenta  { color: var(--magenta); }
+    .fg-brown    { color: var(--brown); }
+    .fg-lgray    { color: var(--lgray); }
+    .fg-dgray    { color: var(--dgray); }
+    .fg-bblue    { color: var(--bblue); }
+    .fg-bgreen   { color: var(--bgreen); }
+    .fg-bcyan    { color: var(--bcyan); }
+    .fg-bred     { color: var(--bred); }
+    .fg-bmagenta { color: var(--bmagenta); }
+    .fg-yellow   { color: var(--yellow); }
+    .fg-white    { color: var(--white); }
+
+    .bg-blue    { background: var(--blue); }
+    .bg-cyan    { background: var(--cyan); }
+    .bg-black   { background: var(--black); }
+    .bg-dgray   { background: var(--dgray); }
+
+    /* ── Obere Statusleiste ── */
+    #statusbar-top {
+      background: var(--blue);
+      color: var(--white);
+      padding: 1px 1ch;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      border-bottom: 1px solid var(--bcyan);
+      white-space: nowrap;
+    }
+    #statusbar-top .sysop { color: var(--yellow); }
+    #statusbar-top .node  { color: var(--bcyan); }
+
+    /* ── Untere Statusleiste ── */
+    #statusbar-bot {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--blue);
+      color: var(--white);
+      padding: 1px 1ch;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      border-top: 1px solid var(--bcyan);
+      z-index: 100;
+    }
+    #statusbar-bot .hotkeys span { color: var(--yellow); margin-right: 1ch; }
+
+    /* ── Haupt-Content-Bereich ── */
+    #screen {
+      max-width: 80ch;
+      margin: 0 auto;
+      padding: 0 1ch 3rem 1ch;
+    }
+
+    /* ── ANSI-Art-Banner ── */
+    #banner {
+      padding: 0.5rem 0;
+      text-align: center;
+      white-space: pre;
+      font-size: 12px;
+      line-height: 1.1;
+      color: var(--bcyan);
+      user-select: none;
+    }
+    #banner .banner-shadow { color: var(--blue); }
+    #banner .banner-hi    { color: var(--white); }
+
+    /* ── Trennlinie ── */
+    .divider {
+      color: var(--cyan);
+      margin: 0.25rem 0;
+      user-select: none;
+    }
+    .divider-yellow { color: var(--brown); }
+
+    /* ── ANSI-Box (doppelte Linien) ── */
+    .ansi-box {
+      border: 0;
+      margin: 0.5rem 0;
+    }
+    .ansi-box .box-top    { color: var(--cyan); white-space: pre; }
+    .ansi-box .box-title  { color: var(--cyan); white-space: pre; }
+    .ansi-box .box-bottom { color: var(--cyan); white-space: pre; }
+    .ansi-box .box-body   { padding: 0.25rem 2ch; }
+
+    /* ── Dateilisting-Tabelle ── */
+    .file-table { width: 100%; border-collapse: collapse; }
+    .file-table .th-row { color: var(--yellow); background: var(--blue); padding: 1px 1ch; }
+    .file-table .th-row td { padding: 1px 1ch; }
+    .file-table .file-row td { padding: 1px 1ch; border-bottom: none; }
+    .file-table .file-row:hover td { background: var(--blue); color: var(--white); }
+    .file-table .dir-row  td { color: var(--bgreen); }
+    .file-table .file-row td { color: var(--lgray); }
+    .file-table .file-row .name { color: var(--white); }
+    .file-table .file-row .size { color: var(--yellow); text-align: right; padding-right: 2ch; }
+    .file-table .file-row .date { color: var(--cyan); }
+    .file-table .file-row .dl   { text-align: right; }
+    .file-table .dir-row .name  { color: var(--bgreen); }
+    .file-table .dir-row .size  { color: var(--dgray); text-align: right; padding-right: 2ch; }
+    .file-table .dir-row .date  { color: var(--cyan); }
+
+    /* ── Links ── */
+    a { color: var(--bcyan); text-decoration: none; }
+    a:hover { color: var(--white); text-decoration: none; }
+    a.dl-link { color: var(--yellow); }
+    a.dl-link:hover { color: var(--white); }
+
+    /* ── Eingabefelder ── */
+    .prompt-line {
+      display: flex;
+      align-items: center;
+      gap: 1ch;
+      margin: 0.4rem 0;
+    }
+    .prompt-label { color: var(--cyan); white-space: nowrap; }
+    input[type="text"],
+    input[type="password"] {
+      background: #000;
+      color: var(--bgreen);
+      border: none;
+      border-bottom: 1px solid var(--green);
+      outline: none;
+      font-family: inherit;
+      font-size: inherit;
+      padding: 1px 1ch;
+      flex: 1;
+      caret-color: var(--bgreen);
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-bottom-color: var(--bgreen);
+      background: #001100;
+    }
+    input[type="file"] {
+      background: #000;
+      color: var(--yellow);
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 1;
+    }
+    input[type="file"]::file-selector-button {
+      background: var(--blue);
+      color: var(--white);
+      border: 1px solid var(--bcyan);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 1px 1ch;
+      cursor: pointer;
+      margin-right: 1ch;
+    }
+
+    /* ── Buttons ── */
+    .bbs-btn {
+      background: var(--blue);
+      color: var(--white);
+      border: 1px solid var(--bcyan);
+      font-family: inherit;
+      font-size: inherit;
+      padding: 1px 2ch;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .bbs-btn:hover { background: var(--cyan); color: var(--black); }
+    .bbs-btn-yellow {
+      background: var(--brown);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .bbs-btn-yellow:hover { background: var(--yellow); color: var(--black); }
+    .bbs-btn-red {
+      background: var(--red);
+      border-color: var(--bred);
+      color: var(--white);
+    }
+
+    /* ── Fehlermeldung ── */
+    .bbs-error {
+      color: var(--bred);
+      background: var(--red);
+      padding: 1px 1ch;
+      margin: 0.5rem 0;
+    }
+    .bbs-error::before { content: "▶ FEHLER: "; color: var(--yellow); }
+
+    /* ── Breadcrumb-Navigation ── */
+    .bbs-path { color: var(--dgray); font-size: 13px; margin: 0.25rem 0; }
+    .bbs-path a { color: var(--cyan); }
+    .bbs-path .sep { color: var(--dgray); }
+    .bbs-path .current { color: var(--yellow); }
+
+    /* ── Puffer am unteren Ende (Statusbar-Platz) ── */
+    .bottom-pad { height: 2rem; }
+  </style>
+</head>
+<body>
+
+<!-- ┌─ Obere Statusleiste ──────────────────────────────────────────────────┐ -->
+<div id="statusbar-top">
+  <span>
+    <span class="sysop">■ WAREZ.QAQQAR.CC</span>
+    &nbsp;│&nbsp;
+    <span class="node">NODE: 01</span>
+    &nbsp;│&nbsp;
+    SPEED: <span style="color:var(--bgreen)">28800 BAUD</span>
+  </span>
+  <span>
+    {% if username is defined %}
+      USER: <span class="sysop">{{ username | upper }}</span>
+      &nbsp;
+      <a href="/account/password" class="bbs-btn" style="font-size:12px;padding:0 1ch;">[P] PASSWD</a>
+      &nbsp;
+      <form method="post" action="/logout" style="display:inline">
+        <button type="submit" class="bbs-btn bbs-btn-red" style="font-size:12px;padding:0 1ch;">[X] LOGOFF</button>
+      </form>
+    {% else %}
+      <span style="color:var(--dgray)">NOT LOGGED IN</span>
+    {% endif %}
+  </span>
+</div>
+
+<!-- ┌─ ANSI-Art-Banner ─────────────────────────────────────────────────────┐ -->
+<div id="screen">
+<div id="banner"><span class="banner-shadow">░░</span><span class="fg-bcyan"> ██████╗  █████╗  ██████╗  ██████╗  █████╗ ██████╗      ██████╗  ██████╗</span><span class="banner-shadow">░░</span>
+<span class="banner-shadow">░░</span><span class="fg-bcyan">██╔═══██╗██╔══██╗██╔═══██╗██╔═══██╗██╔══██╗██╔══██╗    ██╔════╝ ██╔════╝</span><span class="banner-shadow">░░</span>
+<span class="banner-shadow">░░</span><span class="fg-white">██║   ██║███████║██║   ██║██║   ██║███████║██████╔╝    ██║      ██║     </span><span class="banner-shadow">░░</span>
+<span class="banner-shadow">░░</span><span class="fg-white">██║▄▄ ██║██╔══██║██║▄▄ ██║██║▄▄ ██║██╔══██║██╔══██╗    ██║      ██║     </span><span class="banner-shadow">░░</span>
+<span class="banner-shadow">░░</span><span class="fg-cyan">╚██████╔╝██║  ██║╚██████╔╝╚██████╔╝██║  ██║██║  ██║██╗ ╚██████╗ ╚██████╗</span><span class="banner-shadow">░░</span>
+<span class="banner-shadow">░░</span><span class="fg-cyan"> ╚══▀▀═╝ ╚═╝  ╚═╝ ╚══▀▀═╝ ╚══▀▀═╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═════╝  ╚═════╝</span><span class="banner-shadow">░░</span></div>
+
+<div class="divider">╔══════════════════════════════════════════════════════════════════════════╗</div>
+<div style="color:var(--blue);text-align:center">
+  ║ <span class="fg-yellow">■</span> <span class="fg-lgray">WAREZ.QAQQAR.CC</span> <span class="fg-yellow">■</span> <span class="fg-dgray">THE UNDERGROUND FILE EXCHANGE</span> <span class="fg-yellow">■</span> <span class="fg-dgray">EST. 1994</span> &nbsp;&nbsp;&nbsp;║
+</div>
+<div class="divider">╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+{% block content %}{% endblock %}
+
+<div class="bottom-pad"></div>
+</div><!-- #screen -->
+
+<!-- ┌─ Untere Hotkey-Leiste ────────────────────────────────────────────────┐ -->
+<div id="statusbar-bot">
+  <div class="hotkeys">
+    <a href="/browse/" style="color:inherit;text-decoration:none"><span>[<span style="color:var(--yellow)">F</span>]</span>Files</a>&nbsp;
+    <a href="/board/"  style="color:inherit;text-decoration:none"><span>[<span style="color:var(--yellow)">M</span>]</span>Msgs</a>&nbsp;
+    <a href="/browse/video"  style="color:inherit;text-decoration:none"><span>[<span style="color:var(--yellow)">V</span>]</span>Video</a>&nbsp;
+    <span>[<span style="color:var(--yellow)">L</span>]</span>Logoff&nbsp;
+    <span>[<span style="color:var(--yellow)">?</span>]</span>Help
+  </div>
+  <div style="color:var(--dgray);font-size:12px">
+    WAREZ.QAQQAR.CC &nbsp;│&nbsp; ©1994-2026 SYSOP
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}
+FILE AREA{% if current_path %}: /{{ current_path }}{% endif %} — QAQQAR.CC
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb / Pfad-Anzeige im BBS-Stil -->
+<div style="margin-top:0.75rem;padding:0 1ch;">
+  <span class="fg-dgray">CURRENT PATH: </span>
+  <span class="bbs-path">
+    {% for crumb in breadcrumbs %}
+      {% if not loop.last %}
+        <a href="{{ crumb.href }}">{{ crumb.label | upper }}</a><span class="sep">\</span>
+      {% else %}
+        <span class="current">{{ crumb.label | upper }}</span>
+      {% endif %}
+    {% endfor %}
+  </span>
+</div>
+
+{% if is_inbox %}
+<!-- ════ Inbox: nur Upload, Inhalt bleibt verborgen ══════════════════════════ -->
+<div style="margin-top:0.5rem;padding:0.75rem 2ch">
+  <span class="fg-yellow">■ INBOX ─ DROP ZONE</span><br>
+  <span class="fg-lgray">UPLOAD ONLY. FILES IN HERE ARE VISIBLE TO THE SYSOP ONLY.</span>
+</div>
+{% else %}
+<!-- ════ Dateilisting ════════════════════════════════════════════════════════ -->
+<div style="margin-top:0.5rem">
+
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">F I L E   A R E A</span>  <span class="fg-dgray">─────────────────────────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <!-- ── Filter ──────────────────────────────────────────────────────── -->
+  <div style="padding:0.3rem 1ch;display:flex;align-items:center;gap:1ch">
+    <span style="color:var(--cyan)">FILTER:</span>
+    <input type="text" id="file-filter" placeholder="regex…"
+      style="flex:1;max-width:40ch"
+      oninput="applyFilter(this.value)"
+      onkeydown="if(event.key==='Escape'){this.value='';applyFilter('')}">
+    <span id="filter-count" style="color:var(--dgray);font-size:13px"></span>
+  </div>
+
+  {% if entries %}
+  <table class="file-table" style="margin-top:0.25rem" id="file-table">
+    <!-- Spaltenheader -->
+    <thead>
+      <tr class="th-row">
+        <td style="width:2ch">&nbsp;</td>
+        <td style="color:var(--yellow)">FILENAME</td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">SIZE</td>
+        <td style="color:var(--yellow)">DATE</td>
+        <td style="color:var(--yellow);text-align:right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Trennzeile nach Header -->
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+
+      {% for entry in entries %}
+      {% if entry.is_dir %}
+      <!-- Verzeichnis-Eintrag -->
+      <tr class="file-row dir-row">
+        <td style="color:var(--bgreen);padding-left:1ch">►</td>
+        <td class="name">
+          <a href="{{ entry.href }}" style="color:var(--bgreen)">[{{ entry.name | upper }}]</a>
+        </td>
+        <td class="size" style="color:var(--dgray)">&lt;DIR&gt;</td>
+        <td class="date">{{ entry.modified }}</td>
+        <td></td>
+      </tr>
+      {% else %}
+      <!-- Datei-Eintrag -->
+      <tr class="file-row">
+        <td style="color:{% if entry.is_video %}var(--bmagenta){% else %}var(--dgray){% endif %};padding-left:1ch">{% if entry.is_video %}►{% else %}·{% endif %}</td>
+        <td class="name" style="color:var(--white)">{{ entry.name }}</td>
+        <td class="size">{{ entry.size_human }}</td>
+        <td class="date">{{ entry.modified }}</td>
+        <td class="dl" style="white-space:nowrap">
+          {% if entry.is_video %}
+          <a href="/video/{{ entry.href | replace('/download/', '') }}" style="color:var(--bmagenta);margin-right:1ch">[►PLAY]</a>
+          <a href="/info/{{ entry.href | replace('/download/', '') }}" style="color:var(--bcyan);margin-right:1ch">[NFO]</a>
+          {% endif %}
+          <a href="{{ entry.href }}" class="dl-link">[DL]</a>
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+
+      <!-- Trennzeile am Ende -->
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        └──────────────────────────────────────────────────────────────────────────┘
+      </td></tr>
+
+      <!-- Anzahl der Einträge -->
+      <tr><td colspan="5" style="color:var(--dgray);font-size:13px;padding:2px 1ch">
+        &nbsp;{{ entries | length }} ENTR{% if entries | length == 1 %}Y{% else %}IES{% endif %}
+        &nbsp;│&nbsp;
+        <span style="color:var(--cyan)">{{ file_count }} FILE(S)</span>
+        &nbsp;│&nbsp;
+        <span style="color:var(--bgreen)">{{ dir_count }} DIR(S)</span>
+      </td></tr>
+
+    </tbody>
+  </table>
+
+  {% else %}
+
+  <div style="color:var(--dgray);padding:0.75rem 2ch">
+    <span class="fg-yellow">▲</span> NO FILES IN THIS AREA.
+    <span class="blink fg-dgray">_</span>
+  </div>
+  <div style="color:var(--cyan);padding:0 1ch">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+
+  {% endif %}
+
+</div>
+
+{% endif %}
+
+<!-- ════ Upload-Bereich ══════════════════════════════════════════════════════ -->
+<div style="margin-top:0.75rem">
+
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">U P L O A D   T O   T H I S   A R E A</span>  <span class="fg-dgray">──────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <form id="upload-form" method="post"
+        action="{{ upload_path }}"
+        enctype="multipart/form-data"
+        style="padding:0.4rem 2ch">
+
+    <div style="color:var(--dgray);font-size:13px;margin-bottom:0.4rem">
+      SELECT FILE TO UPLOAD ─ PROTOCOL: HTTP MULTIPART
+    </div>
+
+    <div class="prompt-line">
+      <span class="prompt-label fg-cyan">FILE&nbsp;&nbsp;&nbsp;:</span>
+      <input type="file" name="file" required>
+    </div>
+
+    <div style="margin-top:0.5rem;padding-left:10ch">
+      <button type="submit" id="upload-btn" class="bbs-btn bbs-btn-yellow">
+        [ ↑ UPLOAD FILE ]
+      </button>
+      &nbsp;
+      <span class="fg-dgray" style="font-size:13px">ZMODEM / HTTP</span>
+    </div>
+    <div class="fg-dgray" style="font-size:13px;margin-top:0.3rem;padding-left:10ch">
+      INTERRUPTED? SELECT THE SAME FILE AGAIN TO RESUME (7 DAYS)
+    </div>
+
+    <!-- Fortschrittsanzeige (per JS eingeblendet) -->
+    <div id="upload-progress" style="display:none;margin-top:0.6rem">
+      <div style="white-space:pre"><span id="upload-bar" class="fg-bgreen"></span> <span id="upload-pct" class="fg-yellow"></span></div>
+      <div id="upload-info" class="fg-lgray" style="font-size:13px"></div>
+      <button type="button" id="upload-cancel" class="bbs-btn bbs-btn-red" style="margin-top:0.3rem">[ X ABORT ]</button>
+    </div>
+    <div id="upload-msg" role="status" style="display:none;margin-top:0.5rem"></div>
+
+  </form>
+
+  <div style="color:var(--cyan);padding:0 1ch;margin-top:0.4rem">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+
+</div>
+
+<!-- ════ Hilfs-Kommandos ═════════════════════════════════════════════════════ -->
+<div style="color:var(--dgray);font-size:13px;margin-top:0.5rem;padding:0 1ch">
+  <span class="fg-yellow">COMMANDS:</span>
+  &nbsp;
+  <a href="/browse/" style="color:var(--cyan)">[ROOT]</a>
+  &nbsp;│&nbsp;
+  <span class="fg-lgray">Click <span class="fg-yellow">[DL]</span> to download</span>
+  &nbsp;│&nbsp;
+  <span class="fg-lgray">Click <span class="fg-bgreen">►[DIR]</span> to open folder</span>
+  &nbsp;│&nbsp;
+  <span class="fg-lgray"><span style="color:var(--cyan)">FILTER</span> supports regex · ESC to clear</span>
+</div>
+
+<script>
+function applyFilter(val) {
+  const rows = document.querySelectorAll('#file-table tbody tr.file-row');
+  const counter = document.getElementById('filter-count');
+  let re;
+  try { re = val ? new RegExp(val, 'i') : null; } catch(e) { re = null; }
+  let shown = 0;
+  rows.forEach(row => {
+    const name = row.querySelector('.name')?.textContent || '';
+    const match = !re || re.test(name);
+    row.style.display = match ? '' : 'none';
+    if (match) shown++;
+  });
+  counter.textContent = re ? shown + ' match' + (shown !== 1 ? 'es' : '') : '';
+  counter.style.color = (re && shown === 0) ? 'var(--bred)' : 'var(--dgray)';
+}
+
+// ── Upload mit Fortschrittsanzeige und Wiederaufnahme (siehe resume.rs) ──
+// Ohne JS (oder ohne crypto.subtle, d.h. ohne HTTPS): normaler Formular-Upload
+(() => {
+  const $ = id => document.getElementById('upload-' + id);
+  const form = $('form'), btn = $('btn'), box = $('progress'), msg = $('msg');
+  const WIDTH = 40;
+  const RETRY_WAIT = [3, 5, 10, 20, 30];  // Sekunden, danach immer 30
+  const MAX_RETRIES = 20;                 // in Folge ohne Fortschritt
+  let active = null;                      // { xhr, cancelled } während eines Uploads
+
+  const size = b => b >= 2 ** 30 ? (b / 2 ** 30).toFixed(2) + ' GiB'
+                  : b >= 2 ** 20 ? (b / 2 ** 20).toFixed(1) + ' MiB'
+                  : (b / 1024).toFixed(0) + ' KiB';
+  const time = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // Fehler, bei dem Wiederholen nichts bringt (Quota, Limit, Session, ...)
+  class Fatal extends Error {}
+
+  function draw(pos, total, info) {
+    const part = total ? pos / total : 0;
+    const full = Math.floor(part * WIDTH);
+    $('bar').textContent = '█'.repeat(full) + '░'.repeat(WIDTH - full);
+    $('pct').textContent = Math.floor(part * 100) + '%';
+    $('info').textContent = info;
+  }
+
+  function finish(text, ok) {
+    active = null;
+    btn.disabled = false;
+    box.style.display = 'none';
+    msg.style.display = '';
+    msg.className = ok ? 'fg-bgreen' : 'bbs-error';
+    msg.textContent = text;
+    if (ok) form.reset();
+  }
+
+  // Kennung der Datei: SHA-256 über Name, Größe, Änderungsdatum und 16 Stichproben
+  // zu je 1 MiB (inkl. Anfang und Ende). Alles zu hashen würde bei 50 GB Minuten dauern.
+  async function fingerprint(file) {
+    const MIB = 2 ** 20, N = 16;
+    const parts = [new TextEncoder().encode(JSON.stringify([file.name, file.size, file.lastModified]))];
+    if (file.size <= N * MIB) {
+      parts.push(await file.arrayBuffer());
+    } else {
+      for (let i = 0; i < N; i++) {
+        const at = Math.floor((file.size - MIB) * i / (N - 1));
+        parts.push(await file.slice(at, at + MIB).arrayBuffer());
+      }
+    }
+    const hash = await crypto.subtle.digest('SHA-256', await new Blob(parts).arrayBuffer());
+    return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Ein Request; liefert die JSON-Antwort. Netzwerk- und 5xx-Fehler sind wiederholbar.
+  function request(job, method, url, body, onprogress) {
+    return new Promise((resolve, reject) => {
+      const req = job.xhr = new XMLHttpRequest();
+      if (onprogress) req.upload.onprogress = e => onprogress(e.loaded);
+      req.onload = () => {
+        if (new URL(req.responseURL).pathname === '/login')
+          return reject(new Fatal('Session abgelaufen. Neu einloggen und dieselbe Datei wählen, dann geht es weiter'));
+        if (req.status === 200) {
+          try { return resolve(JSON.parse(req.responseText)); }
+          catch (_) { return reject(new Error('Ungültige Antwort')); }
+        }
+        const text = req.responseText.startsWith('<') ? 'HTTP ' + req.status : req.responseText || 'HTTP ' + req.status;
+        // 400/409 beim Senden: Position neu abfragen; sonst ist 4xx endgültig
+        const again = req.status >= 500 || (method === 'PUT' && [400, 408, 409].includes(req.status));
+        reject(again ? new Error(text) : new Fatal(text));
+      };
+      req.onerror = () => reject(new Error('Verbindung abgebrochen'));
+      req.onabort = () => reject(new Fatal('Upload abgebrochen'));
+      req.open(method, url);
+      req.send(body);
+    });
+  }
+
+  async function upload(job, file) {
+    draw(0, file.size, 'CHECKING FILE ...');
+    let id;
+    try { id = await fingerprint(file); }
+    catch (_) { throw new Fatal('Datei nicht lesbar'); }
+    const url = '/resume/' + id + '?name=' + encodeURIComponent(file.name) + '&size=' + file.size;
+
+    let best = 0, fails = 0, retry = false;
+    while (!job.cancelled) {
+      try {
+        const st = await request(job, 'GET', url + '&retry=' + retry);
+        if (st.done) return;
+        const from = st.offset, started = Date.now();
+        const note = from ? 'RESUMED AT ' + size(from) + ' │ ' : '';
+        draw(from, file.size, note + 'CONNECTING ...');
+        const res = await request(job, 'PUT', url + '&offset=' + from, file.slice(from), loaded => {
+          const pos = Math.min(from + loaded, file.size);
+          if (pos > best) { best = pos; fails = 0; }
+          const secs = (Date.now() - started) / 1000;
+          const rate = secs > 0 ? loaded / secs : 0;
+          draw(pos, file.size, pos >= file.size
+            ? 'ALL DATA SENT ─ WAITING FOR SERVER ...'
+            : note + size(pos) + ' / ' + size(file.size) + ' │ ' + size(rate) + '/s │ ETA '
+              + (rate ? time((file.size - pos) / rate) : '--:--'));
+        });
+        if (res.done) return;
+      } catch (e) {
+        if (e instanceof Fatal || job.cancelled) throw e;
+        if (++fails > MAX_RETRIES) throw new Error(e.message + '. Dieselbe Datei erneut wählen, um fortzusetzen');
+        const wait = RETRY_WAIT[Math.min(fails, RETRY_WAIT.length) - 1];
+        $('info').textContent = e.message + ' ─ RETRY IN ' + wait + 's (' + fails + '/' + MAX_RETRIES + ')';
+        await sleep(wait * 1000);
+      }
+      retry = true;
+    }
+    throw new Fatal('Upload abgebrochen');
+  }
+
+  form.addEventListener('submit', async e => {
+    if (!window.crypto?.subtle) return;
+    e.preventDefault();
+    if (active) return;
+    const file = form.elements.file.files[0];
+    const job = active = { xhr: null, cancelled: false };
+    btn.disabled = true;
+    msg.style.display = 'none';
+    box.style.display = '';
+    try {
+      await upload(job, file);
+      finish('■ TRANSFER COMPLETE: ' + file.name + ' (' + size(file.size) + ') ─ SENT TO INBOX', true);
+    } catch (err) {
+      if (!job.cancelled) finish(err.message, false);
+    }
+  });
+
+  // Abbrechen: Upload stoppen und Seite neu laden. Die Teildatei bleibt auf dem Server,
+  // beim nächsten Upload derselben Datei geht es dort weiter.
+  $('cancel').addEventListener('click', () => {
+    if (!active) return;
+    active.cancelled = true;
+    active.xhr?.abort();
+    active = null; // keine beforeunload-Warnung
+    form.reset();
+    location.reload();
+  });
+  // Warnung, wenn die Seite während eines Uploads verlassen wird
+  window.addEventListener('beforeunload', e => { if (active) e.preventDefault(); });
+})();
+
+// Autofokus auf Filter mit '/' Taste
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    document.getElementById('file-filter')?.focus();
+  }
+});
+</script>
+
+{% endblock %}

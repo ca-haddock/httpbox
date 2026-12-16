@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ board_name | upper }} — QAQQAR.CC{% endblock %}
+
+{% block content %}
+<style>
+  textarea {
+    background: #000; color: var(--bgreen);
+    border: 1px solid var(--green); outline: none;
+    font-family: 'Share Tech Mono','Courier New',monospace;
+    font-size: 15px; width: 100%; padding: 4px 1ch;
+    caret-color: var(--bgreen); resize: vertical;
+  }
+  textarea:focus { border-color: var(--bgreen); background: #001100; }
+</style>
+
+<div style="margin-top:0.75rem;padding:0 1ch">
+  <span class="fg-dgray">AREA: </span>
+  <span class="bbs-path">
+    <a href="/board/">BOARDS</a><span class="sep"> \ </span>
+    <span class="current">{{ board_name | upper }}</span>
+  </span>
+</div>
+
+<!-- ════ Thread-Liste ════════════════════════════════════════════════════════ -->
+<div style="margin-top:0.5rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">{{ board_name | upper }}</span>  <span class="fg-dgray">{{ board_desc }}</span>
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  {% if threads %}
+  <table class="file-table" style="margin-top:0.25rem">
+    <thead>
+      <tr class="th-row">
+        <td style="width:2ch">&nbsp;</td>
+        <td style="color:var(--yellow)">SUBJECT</td>
+        <td style="color:var(--yellow)">FROM</td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">REPLIES</td>
+        <td style="color:var(--yellow)">LAST REPLY</td>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+      {% for t in threads %}
+      <tr class="file-row">
+        <td style="color:var(--bgreen);padding-left:1ch">►</td>
+        <td class="name">
+          <a href="/board/{{ board_id }}/thread/{{ t.id }}">{{ t.subject }}</a>
+        </td>
+        <td style="color:var(--cyan)">{{ t.author | upper }}</td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">{{ t.reply_count }}</td>
+        <td style="color:var(--dgray)">{{ t.last_reply }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        └──────────────────────────────────────────────────────────────────────────┘
+      </td></tr>
+      <tr><td colspan="5" style="color:var(--dgray);font-size:13px;padding:2px 1ch">
+        &nbsp;{{ threads | length }} THREAD{% if threads | length != 1 %}S{% endif %}
+      </td></tr>
+    </tbody>
+  </table>
+  {% else %}
+  <div style="color:var(--dgray);padding:0.75rem 2ch">
+    <span class="fg-yellow">▲</span> NO MESSAGES IN THIS AREA. BE THE FIRST TO POST.
+    <span class="blink fg-dgray">_</span>
+  </div>
+  <div style="color:var(--cyan);padding:0 1ch">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+  {% endif %}
+</div>
+
+<!-- ════ Neuen Thread anlegen ═══════════════════════════════════════════════ -->
+<div style="margin-top:0.75rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">P O S T   N E W   M E S S A G E</span>  <span class="fg-dgray">────────────────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <form method="post" action="/board/{{ board_id }}/new" style="padding:0.4rem 2ch">
+    <div class="prompt-line">
+      <span class="prompt-label fg-cyan">SUBJECT :</span>
+      <input type="text" name="subject" required maxlength="120" placeholder="Betreff eingeben...">
+    </div>
+    <div class="prompt-line" style="align-items:flex-start">
+      <span class="prompt-label fg-cyan">MESSAGE :</span>
+      <textarea name="body" rows="5" required placeholder="Nachricht eingeben..."></textarea>
+    </div>
+    <div style="margin-top:0.5rem;padding-left:10ch">
+      <button type="submit" class="bbs-btn bbs-btn-yellow">[ ↵ POST MESSAGE ]</button>
+    </div>
+  </form>
+
+  <div style="color:var(--cyan);padding:0 1ch;margin-top:0.4rem">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+</div>
+
+<div style="color:var(--dgray);font-size:13px;margin-top:0.5rem;padding:0 1ch">
+  <a href="/board/" style="color:var(--cyan)">[BOARDS]</a>
+</div>
+{% endblock %}

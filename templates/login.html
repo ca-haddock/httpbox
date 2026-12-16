@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}LOGON — WAREZ.QAQQAR.CC{% endblock %}
+
+{% block content %}
+<div style="max-width:44ch;margin:2rem auto">
+
+  <div style="color:var(--cyan)">
+    ╔══════════════════════════════════════════╗
+    ║  <span class="fg-yellow">■</span> <span class="fg-white">U S E R   A U T H E N T I C A T I O N</span>  ║
+    ╠══════════════════════════════════════════╣
+  </div>
+
+  {% if error %}
+  <div class="bbs-error" style="margin:0 0 0.5rem 0">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login" style="padding:0.5rem 2ch">
+    <div class="prompt-line">
+      <span class="prompt-label">HANDLE&nbsp;&nbsp;:</span>
+      <input type="text" name="username" autocomplete="username"
+             autofocus required maxlength="32" spellcheck="false">
+    </div>
+    <div class="prompt-line">
+      <span class="prompt-label">PASSWORD:</span>
+      <input type="password" name="password" autocomplete="current-password"
+             required maxlength="64">
+      <span class="fg-dgray blink">█</span>
+    </div>
+    <div style="margin-top:1rem;text-align:center">
+      <button type="submit" class="bbs-btn">[ L O G O N ]</button>
+    </div>
+  </form>
+
+  <div style="color:var(--cyan)">
+    ╚══════════════════════════════════════════╝
+  </div>
+
+</div>
+{% endblock %}

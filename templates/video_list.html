@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}VIDEO AREA — QAQQAR.CC{% endblock %}
+
+{% block content %}
+<div style="margin-top:0.75rem;padding:0 1ch">
+  <span class="fg-dgray">AREA: </span>
+  <span class="bbs-path">
+    <span class="current">VIDEO AREA</span>
+  </span>
+</div>
+
+<div style="margin-top:0.5rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">V I D E O   A R E A</span>  <span class="fg-dgray">──────────────────────────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  {% if videos %}
+  <table class="file-table" style="margin-top:0.25rem">
+    <thead>
+      <tr class="th-row">
+        <td style="width:2ch">&nbsp;</td>
+        <td style="color:var(--yellow)">FILENAME</td>
+        <td style="color:var(--yellow);text-align:right;padding-right:2ch">SIZE</td>
+        <td style="color:var(--yellow)">DATE</td>
+        <td style="color:var(--yellow);text-align:right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        ├──────────────────────────────────────────────────────────────────────────┤
+      </td></tr>
+
+      {% for v in videos %}
+      <tr class="file-row">
+        <td style="color:var(--bmagenta);padding-left:1ch">►</td>
+        <td class="name" style="color:var(--white)">{{ v.name }}</td>
+        <td class="size">{{ v.size_human }}</td>
+        <td class="date">{{ v.modified }}</td>
+        <td style="text-align:right;white-space:nowrap;padding-right:1ch">
+          <a href="/video/{{ v.rel_path }}" style="color:var(--bmagenta);margin-right:1ch">[►PLAY]</a>
+          <a href="/download/{{ v.rel_path }}" class="dl-link">[DL]</a>
+        </td>
+      </tr>
+      {% endfor %}
+
+      <tr><td colspan="5" style="color:var(--cyan);padding:0 1ch">
+        └──────────────────────────────────────────────────────────────────────────┘
+      </td></tr>
+      <tr><td colspan="5" style="color:var(--dgray);font-size:13px;padding:2px 1ch">
+        &nbsp;{{ videos | length }} VIDEO{% if videos | length != 1 %}S{% endif %}
+      </td></tr>
+    </tbody>
+  </table>
+
+  {% else %}
+  <div style="color:var(--dgray);padding:0.75rem 2ch">
+    <span class="fg-yellow">▲</span> NO VIDEOS FOUND IN FILE AREA.
+    <span class="blink fg-dgray">_</span>
+  </div>
+  <div style="color:var(--cyan);padding:0 1ch">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+  {% endif %}
+</div>
+
+<div style="color:var(--dgray);font-size:13px;margin-top:0.5rem;padding:0 1ch">
+  <span class="fg-yellow">COMMANDS:</span>
+  &nbsp;<a href="/browse/" style="color:var(--cyan)">[FILES]</a>
+  &nbsp;│&nbsp;<span class="fg-lgray">Click <span class="fg-bmagenta">[►PLAY]</span> to stream in browser</span>
+  &nbsp;│&nbsp;<span class="fg-lgray">Click <span class="fg-yellow">[DL]</span> to download</span>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ filename | upper }} — QAQQAR.CC{% endblock %}
+
+{% block content %}
+<div style="margin-top:0.75rem;padding:0 1ch">
+  <span class="fg-dgray">AREA: </span>
+  <span class="bbs-path">
+    <a href="/video/">VIDEOS</a><span class="sep"> \ </span>
+    <span class="current">{{ filename | upper }}</span>
+  </span>
+</div>
+
+<!-- ════ Player ═════════════════════════════════════════════════════════════ -->
+<div style="margin-top:0.5rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-bmagenta">►</span> <span class="fg-white">NOW PLAYING: {{ filename | upper }}</span>
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <div style="background:#000;padding:0.5rem 0;border-left:1px solid var(--cyan);border-right:1px solid var(--cyan)">
+    <video
+      controls
+      autoplay
+      style="width:100%;display:block;background:#000;max-height:70vh;"
+      preload="metadata"
+    >
+      <source src="/stream/{{ rel_path }}" type="{{ mime_type }}">
+      <p style="color:var(--bred);padding:1rem">
+        Browser unterstützt kein HTML5-Video für diesen Typ.
+        <a href="/download/{{ rel_path }}" class="dl-link">[DOWNLOAD]</a>
+      </p>
+    </video>
+  </div>
+
+  <div style="color:var(--cyan);padding:0 1ch">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+</div>
+
+<!-- ════ Aktionen ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:0.75rem;padding:0 1ch;display:flex;gap:2ch;align-items:center">
+  <a href="/browse/video" class="bbs-btn">[◄ BACK]</a>
+  <a href="/download/{{ rel_path }}" class="bbs-btn bbs-btn-yellow">[↓ DL]</a>
+  <a href="/info/{{ rel_path }}" class="bbs-btn" style="border-color:var(--bcyan);color:var(--bcyan)">[NFO]</a>
+  <span class="fg-dgray" style="font-size:13px">{{ filename }}</span>
+</div>
+
+{% endblock %}

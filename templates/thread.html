@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ thread_subject | upper }} — QAQQAR.CC{% endblock %}
+
+{% block content %}
+<style>
+  textarea {
+    background: #000; color: var(--bgreen);
+    border: 1px solid var(--green); outline: none;
+    font-family: 'Share Tech Mono','Courier New',monospace;
+    font-size: 15px; width: 100%; padding: 4px 1ch;
+    caret-color: var(--bgreen); resize: vertical;
+  }
+  textarea:focus { border-color: var(--bgreen); background: #001100; }
+  .post-body {
+    white-space: pre-wrap; word-break: break-word;
+    color: var(--lgray); padding: 0.5rem 2ch;
+    line-height: 1.5;
+  }
+  .post-header {
+    color: var(--cyan); font-size: 13px;
+    padding: 2px 1ch;
+    background: var(--blue);
+    display: flex; gap: 2ch;
+  }
+  .post-header .from { color: var(--yellow); }
+  .post-header .date { color: var(--bcyan); }
+  .post-wrap { margin-bottom: 0.5rem; }
+</style>
+
+<div style="margin-top:0.75rem;padding:0 1ch">
+  <span class="fg-dgray">AREA: </span>
+  <span class="bbs-path">
+    <a href="/board/">BOARDS</a><span class="sep"> \ </span>
+    <a href="/board/{{ board_id }}/">{{ board_name | upper }}</a><span class="sep"> \ </span>
+    <span class="current">{{ thread_subject | upper }}</span>
+  </span>
+</div>
+
+<!-- ════ Thread-Titel ═══════════════════════════════════════════════════════ -->
+<div style="margin-top:0.5rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">{{ thread_subject | upper }}</span>
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <!-- Original-Post -->
+  <div class="post-wrap">
+    <div class="post-header">
+      <span>FROM: <span class="from">{{ op.author | upper }}</span></span>
+      <span>DATE: <span class="date">{{ op.created_at }}</span></span>
+      <span style="color:var(--dgray)">#{{ op.id }}</span>
+    </div>
+    <div style="color:var(--cyan);padding:0 1ch">├──────────────────────────────────────────────────────────────────────────┤</div>
+    <div class="post-body">{{ op.body }}</div>
+    <div style="color:var(--cyan);padding:0 1ch">└──────────────────────────────────────────────────────────────────────────┘</div>
+  </div>
+
+  <!-- Replies -->
+  {% for r in replies %}
+  <div class="post-wrap" style="margin-top:0.25rem">
+    <div class="post-header">
+      <span>FROM: <span class="from">{{ r.author | upper }}</span></span>
+      <span>DATE: <span class="date">{{ r.created_at }}</span></span>
+      <span style="color:var(--dgray)">#{{ r.id }}</span>
+    </div>
+    <div style="color:var(--cyan);padding:0 1ch">├──────────────────────────────────────────────────────────────────────────┤</div>
+    <div class="post-body">{{ r.body }}</div>
+    <div style="color:var(--cyan);padding:0 1ch">└──────────────────────────────────────────────────────────────────────────┘</div>
+  </div>
+  {% endfor %}
+
+  {% if replies %}
+  <div style="color:var(--dgray);font-size:13px;padding:2px 1ch">
+    &nbsp;{{ replies | length }} REPL{% if replies | length == 1 %}Y{% else %}IES{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- ════ Reply-Formular ═════════════════════════════════════════════════════ -->
+<div style="margin-top:0.75rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">P O S T   R E P L Y</span>  <span class="fg-dgray">────────────────────────────────────────────────────</span>  ║
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  <form method="post" action="/board/{{ board_id }}/thread/{{ thread_id }}/reply" style="padding:0.4rem 2ch">
+    <div class="prompt-line" style="align-items:flex-start">
+      <span class="prompt-label fg-cyan">MESSAGE :</span>
+      <textarea name="body" rows="4" required placeholder="Antwort eingeben..."></textarea>
+    </div>
+    <div style="margin-top:0.5rem;padding-left:10ch">
+      <button type="submit" class="bbs-btn bbs-btn-yellow">[ ↵ POST REPLY ]</button>
+    </div>
+  </form>
+
+  <div style="color:var(--cyan);padding:0 1ch;margin-top:0.4rem">
+    └──────────────────────────────────────────────────────────────────────────┘
+  </div>
+</div>
+
+<div style="color:var(--dgray);font-size:13px;margin-top:0.5rem;padding:0 1ch">
+  <a href="/board/{{ board_id }}/" style="color:var(--cyan)">[BACK TO {{ board_name | upper }}]</a>
+  &nbsp;│&nbsp;
+  <a href="/board/" style="color:var(--cyan)">[BOARDS]</a>
+</div>
+{% endblock %}

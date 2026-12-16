@@ -1,0 +1,30 @@
+[Unit]
+Description=httpbox BBS File Server (warez.qaqqar.cc)
+After=network.target
+
+[Service]
+Type=simple
+User=httpbox
+Group=httpbox
+WorkingDirectory=/home/httpbox
+
+Environment=HTTPBOX_PORT=3000
+Environment=HTTPBOX_DB=/home/httpbox/db/httpbox.db
+Environment=HTTPBOX_DATA_DIR=/home/httpbox/data
+Environment=HTTPBOX_MAX_UPLOAD=53687091200
+
+# Verzeichnis-Permissions vor dem Start sicherstellen
+ExecStartPre=/bin/chown httpbox:httpbox /home/httpbox/db
+ExecStartPre=/bin/chmod 750 /home/httpbox/db
+
+ExecStart=/home/httpbox/bin/httpbox serve
+
+Restart=on-failure
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=httpbox
+
+[Install]
+WantedBy=multi-user.target

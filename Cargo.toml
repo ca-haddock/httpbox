@@ -1,0 +1,60 @@
+[package]
+name = "httpbox"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "httpbox"
+path = "src/main.rs"
+
+[dependencies]
+# Async-Runtime
+tokio = { version = "1", features = ["full"] }
+
+# Web-Framework
+axum = { version = "0.7", features = ["multipart"] }
+
+# HTTP-Hilfsmittel (Tower-Middleware)
+tower = "0.4"
+tower-http = { version = "0.5", features = ["fs", "trace"] }
+
+# SQLite-Treiber (bundled = kein externes libsqlite3 nötig)
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# SHA-256 Passwort-Hash
+sha2 = "0.10"
+hex = "0.4"
+
+# Session-Token als UUID v4
+uuid = { version = "1", features = ["v4"] }
+
+# Templating (Runtime, keine Makros nötig)
+minijinja = "2"
+
+# CLI-Parsing
+clap = { version = "4", features = ["derive"] }
+
+# Zeitstempel
+chrono = "0.4"
+
+# Umgebungsvariablen aus .env laden
+dotenvy = "0.15"
+
+# Fehlerbehandlung
+anyhow = "1"
+
+# HTTP-Typen (für Header, StatusCode etc.)
+http = "1"
+
+# Async-Stream-Adapter (Datei → HTTP-Body)
+tokio-util = { version = "0.7", features = ["io"] }
+futures-core = "0.3"
+
+# Serialisierung (für Template-Kontext)
+serde = { version = "1", features = ["derive"] }
+
+# Basic-Auth-Dekodierung (WebDAV)
+base64 = "0.22"
+
+# JSON-Parsing (ffprobe-Output)
+serde_json = "1"

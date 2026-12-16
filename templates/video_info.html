@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}INFO: {{ info.filename | upper }} — QAQQAR.CC{% endblock %}
+
+{% block content %}
+<div style="margin-top:0.75rem;padding:0 1ch">
+  <span class="fg-dgray">AREA: </span>
+  <span class="bbs-path">
+    <a href="/browse/video">MOVIES</a><span class="sep"> \ </span>
+    <a href="/video/{{ rel_path }}">{{ info.filename | upper }}</a><span class="sep"> \ </span>
+    <span class="current">INFO</span>
+  </span>
+</div>
+
+<div style="margin-top:0.5rem">
+  <div style="color:var(--cyan);white-space:pre">╔══════════════════════════════════════════════════════════════════════════╗
+║  <span class="fg-yellow">■</span> <span class="fg-white">FILE INFO: {{ info.filename | upper }}</span>
+╚══════════════════════════════════════════════════════════════════════════╝</div>
+
+  {% if not info.ffprobe_ok %}
+  <div style="color:var(--bred);padding:0.5rem 2ch">
+    ▶ FEHLER: ffprobe nicht verfügbar oder Datei nicht lesbar.
+  </div>
+  {% else %}
+
+  <!-- ── Allgemein ────────────────────────────────────────────────────── -->
+  <table style="width:100%;border-collapse:collapse;margin-top:0.25rem">
+    <tbody>
+      <tr style="background:var(--blue)">
+        <td colspan="2" style="color:var(--yellow);padding:1px 1ch;font-size:13px">GENERAL</td>
+      </tr>
+      <tr><td colspan="2" style="color:var(--cyan);padding:0 1ch">├──────────────────────────────────────────────────────────────────────────┤</td></tr>
+
+      <tr class="info-row">
+        <td class="info-key">FILENAME</td>
+        <td class="info-val">{{ info.filename }}</td>
+      </tr>
+      <tr class="info-row">
+        <td class="info-key">SIZE</td>
+        <td class="info-val" style="color:var(--yellow)">{{ info.file_size }}</td>
+      </tr>
+      {% if info.duration %}
+      <tr class="info-row">
+        <td class="info-key">DURATION</td>
+        <td class="info-val" style="color:var(--bgreen)">{{ info.duration }}</td>
+      </tr>
+      {% endif %}
+      {% if info.overall_bitrate %}
+      <tr class="info-row">
+        <td class="info-key">BITRATE</td>
+        <td class="info-val">{{ info.overall_bitrate }}</td>
+      </tr>
+      {% endif %}
+
+      <!-- ── Video ─────────────────────────────────────────────────────── -->
+      {% if info.video %}
+      <tr><td colspan="2" style="padding:0">&nbsp;</td></tr>
+      <tr style="background:var(--blue)">
+        <td colspan="2" style="color:var(--yellow);padding:1px 1ch;font-size:13px">VIDEO STREAM</td>
+      </tr>
+      <tr><td colspan="2" style="color:var(--cyan);padding:0 1ch">├──────────────────────────────────────────────────────────────────────────┤</td></tr>
+      <tr class="info-row">
+        <td class="info-key">CODEC</td>
+        <td class="info-val" style="color:var(--bcyan)">{{ info.video.codec }}</td>
+      </tr>
+      {% if info.video.resolution %}
+      <tr class="info-row">
+        <td class="info-key">RESOLUTION</td>
+        <td class="info-val" style="color:var(--white)">{{ info.video.resolution }}</td>
+      </tr>
+      {% endif %}
+      {% if info.video.framerate %}
+      <tr class="info-row">
+        <td class="info-key">FRAMERATE</td>
+        <td class="info-val">{{ info.video.framerate }}</td>
+      </tr>
+      {% endif %}
+      {% if info.video.bitrate %}
+      <tr class="info-row">
+        <td class="info-key">BITRATE</td>
+        <td class="info-val">{{ info.video.bitrate }}</td>
+      </tr>
+      {% endif %}
+      {% if info.video.color %}
+      <tr class="info-row">
+        <td class="info-key">PIXEL FMT</td>
+        <td class="info-val" style="color:var(--dgray)">{{ info.video.color }}</td>
+      </tr>
+      {% endif %}
+      {% endif %}
+
+      <!-- ── Audio ─────────────────────────────────────────────────────── -->
+      {% if info.audio %}
+      <tr><td colspan="2" style="padding:0">&nbsp;</td></tr>
+      <tr style="background:var(--blue)">
+        <td colspan="2" style="color:var(--yellow);padding:1px 1ch;font-size:13px">AUDIO STREAMS ({{ info.audio | length }})</td>
+      </tr>
+      <tr><td colspan="2" style="color:var(--cyan);padding:0 1ch">├──────────────────────────────────────────────────────────────────────────┤</td></tr>
+      {% for a in info.audio %}
+      <tr class="info-row">
+        <td class="info-key" style="color:var(--bmagenta)">#{{ a.index }}</td>
+        <td class="info-val">
+          <span style="color:var(--bcyan)">{{ a.codec }}</span>
+          &nbsp;·&nbsp;{{ a.channels }}
+          &nbsp;·&nbsp;<span style="color:var(--yellow)">{{ a.language }}</span>
+          {% if a.bitrate %}&nbsp;·&nbsp;{{ a.bitrate }}{% endif %}
+          {% if a.title %}&nbsp;·&nbsp;<span style="color:var(--dgray)">{{ a.title }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% endif %}
+
+      <!-- ── Untertitel ─────────────────────────────────────────────────── -->
+      {% if info.subtitles %}
+      <tr><td colspan="2" style="padding:0">&nbsp;</td></tr>
+      <tr style="background:var(--blue)">
+        <td colspan="2" style="color:var(--yellow);padding:1px 1ch;font-size:13px">SUBTITLE STREAMS ({{ info.subtitles | length }})</td>
+      </tr>
+      <tr><td colspan="2" style="color:var(--cyan);padding:0 1ch">├──────────────────────────────────────────────────────────────────────────┤</td></tr>
+      {% for sub in info.subtitles %}
+      <tr class="info-row">
+        <td class="info-key" style="color:var(--bgreen)">#{{ sub.index }}</td>
+        <td class="info-val">
+          <span style="color:var(--bcyan)">{{ sub.codec }}</span>
+          &nbsp;·&nbsp;<span style="color:var(--yellow)">{{ sub.language }}</span>
+          {% if sub.title %}&nbsp;·&nbsp;<span style="color:var(--dgray)">{{ sub.title }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% else %}
+      <tr><td colspan="2" style="padding:0">&nbsp;</td></tr>
+      <tr class="info-row">
+        <td class="info-key" style="color:var(--dgray)">SUBTITLES</td>
+        <td class="info-val" style="color:var(--dgray)">NONE</td>
+      </tr>
+      {% endif %}
+
+      <tr><td colspan="2" style="color:var(--cyan);padding:0 1ch">└──────────────────────────────────────────────────────────────────────────┘</td></tr>
+    </tbody>
+  </table>
+
+  {% endif %}
+</div>
+
+<!-- ════ Aktionen ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:0.75rem;padding:0 1ch;display:flex;gap:2ch">
+  <a href="/video/{{ rel_path }}" class="bbs-btn">[► PLAY]</a>
+  <a href="/download/{{ rel_path }}" class="bbs-btn bbs-btn-yellow">[↓ DL]</a>
+  <a href="/browse/video" class="bbs-btn" style="color:var(--dgray);border-color:var(--dgray)">[◄ BACK]</a>
+</div>
+
+<style>
+  .info-row td { padding: 2px 1ch; }
+  .info-key { color: var(--cyan); width: 14ch; white-space: nowrap; }
+  .info-val { color: var(--lgray); }
+</style>
+
+{% endblock %}
